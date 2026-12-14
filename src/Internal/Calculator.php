@@ -467,9 +467,20 @@ abstract readonly class Calculator
      */
     final public function divRound(string $a, string $b, RoundingMode $roundingMode): ?string
     {
+        if ($roundingMode === RoundingMode::Down) {
+            return $this->divQ($a, $b);
+        }
+
         [$quotient, $remainder] = $this->divQR($a, $b);
 
-        $hasDiscardedFraction = ($remainder !== '0');
+        if ($remainder === '0') {
+            return $quotient;
+        }
+
+        if ($roundingMode === RoundingMode::Unnecessary) {
+            return null;
+        }
+
         $isPositiveOrZero = ($a[0] === '-') === ($b[0] === '-');
 
         $discardedFractionSign = function () use ($remainder, $b): int {
@@ -482,11 +493,9 @@ abstract readonly class Calculator
         $lastDigitIsEven = (int) $quotient[-1] % 2 === 0;
 
         $increment = match ($roundingMode) {
-            RoundingMode::Unnecessary => $hasDiscardedFraction ? null : false,
-            RoundingMode::Up => $hasDiscardedFraction,
-            RoundingMode::Down => false,
-            RoundingMode::Ceiling => $hasDiscardedFraction && $isPositiveOrZero,
-            RoundingMode::Floor => $hasDiscardedFraction && ! $isPositiveOrZero,
+            RoundingMode::Up => true,
+            RoundingMode::Ceiling => $isPositiveOrZero,
+            RoundingMode::Floor => ! $isPositiveOrZero,
             RoundingMode::HalfUp => $discardedFractionSign() >= 0,
             RoundingMode::HalfDown => $discardedFractionSign() > 0,
             RoundingMode::HalfCeiling => $isPositiveOrZero ? $discardedFractionSign() >= 0 : $discardedFractionSign() > 0,
@@ -494,10 +503,6 @@ abstract readonly class Calculator
             RoundingMode::HalfEven => $lastDigitIsEven ? $discardedFractionSign() > 0 : $discardedFractionSign() >= 0,
             RoundingMode::HalfOdd => $lastDigitIsEven ? $discardedFractionSign() >= 0 : $discardedFractionSign() > 0,
         };
-
-        if ($increment === null) {
-            return null;
-        }
 
         if ($increment) {
             return $isPositiveOrZero
