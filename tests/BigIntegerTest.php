@@ -816,6 +816,21 @@ class BigIntegerTest extends AbstractTestCase
         ];
     }
 
+    public function testExactDivisionWithEveryRoundingMode(): void
+    {
+        $number = BigInteger::of('1200000000000000000000');
+
+        foreach (RoundingMode::cases() as $mode) {
+            self::assertBigIntegerEquals('-100000000000000000000', $number->dividedBy(-12, $mode));
+        }
+    }
+
+    public function testDivisionRoundingDownWithNegativeDivisor(): void
+    {
+        self::assertBigIntegerEquals('-2', BigInteger::of(35)->dividedBy(-12, RoundingMode::Down));
+        self::assertBigIntegerEquals('0', BigInteger::of(5)->dividedBy(-12, RoundingMode::Down));
+    }
+
     /**
      * @param RoundingMode $roundingMode The rounding mode.
      * @param string       $number       The number to round.
