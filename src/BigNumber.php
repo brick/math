@@ -97,7 +97,13 @@ abstract readonly class BigNumber implements JsonSerializable, Stringable
      */
     final public static function of(BigNumber|int|string $value): static
     {
-        $value = self::_of($value);
+        if (is_int($value)) {
+            $value = static::class === BigDecimal::class
+                ? new BigDecimal((string) $value)
+                : new BigInteger((string) $value);
+        } elseif (! $value instanceof BigNumber) {
+            $value = self::_parse($value, null, null);
+        }
 
         if ($value instanceof static) {
             // No conversion needed.
@@ -676,24 +682,6 @@ abstract readonly class BigNumber implements JsonSerializable, Stringable
     final protected function newBigRational(BigInteger $numerator, BigInteger $denominator, bool $checkDenominator, bool $simplify): BigRational
     {
         return new BigRational($numerator, $denominator, $checkDenominator, $simplify);
-    }
-
-    /**
-     * @throws NumberFormatException If the format of the number is not valid.
-     *
-     * @pure
-     */
-    private static function _of(BigNumber|int|string $value): BigNumber
-    {
-        if ($value instanceof BigNumber) {
-            return $value;
-        }
-
-        if (is_int($value)) {
-            return new BigInteger((string) $value);
-        }
-
-        return self::_parse($value, null, null);
     }
 
     /**
