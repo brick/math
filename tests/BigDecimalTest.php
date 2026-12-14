@@ -599,6 +599,9 @@ class BigDecimalTest extends AbstractTestCase
     public static function providerPlus(): array
     {
         return [
+            ['99999999999999999999.99', '0.01', '100000000000000000000.00'],
+            ['-19.9900', '19.9900', '0.0000'],
+
             ['123',    '999',    '1122'],
             ['123',    '999.0',  '1122.0'],
             ['123',    '999.00', '1122.00'],
