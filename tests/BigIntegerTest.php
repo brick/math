@@ -4532,6 +4532,13 @@ class BigIntegerTest extends AbstractTestCase
         ];
     }
 
+    public function testCompareToIntegerZero(): void
+    {
+        self::assertSame(-1, BigInteger::of('-99999999999999999999999')->compareTo(0));
+        self::assertSame(0, BigInteger::of('0')->compareTo(0));
+        self::assertSame(1, BigInteger::of('99999999999999999999999')->compareTo(0));
+    }
+
     /**
      * @param string $a The base number as a string.
      * @param string $b The number to compare to as a string.

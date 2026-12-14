@@ -925,6 +925,10 @@ final readonly class BigDecimal extends BigNumber
     #[Override]
     public function compareTo(BigNumber|int|string $that): int
     {
+        if ($that === 0) {
+            return $this->getSign();
+        }
+
         $that = BigNumber::of($that);
 
         if ($that instanceof BigInteger) {
