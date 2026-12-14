@@ -4272,6 +4272,10 @@ class BigDecimalTest extends AbstractTestCase
     public static function providerToString(): array
     {
         return [
+            ['-1000', 3, '-1.000'],
+            ['-1000', 4, '-0.1000'],
+            ['1234567890123456789000', 2, '12345678901234567890.00'],
+
             ['0',   0, '0'],
             ['0',   1, '0.0'],
             ['1',   1, '0.1'],

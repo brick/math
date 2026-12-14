@@ -30,6 +30,7 @@ use function rtrim;
 use function str_repeat;
 use function strlen;
 use function substr;
+use function substr_replace;
 use function unpack;
 
 use const PHP_INT_SIZE;
@@ -1126,10 +1127,15 @@ final readonly class BigDecimal extends BigNumber
             return $this->value;
         }
 
-        $value = DecimalHelper::padUnscaledValue($this->value, $this->scale);
+        $value = $this->value;
+        $digits = strlen($value) - (int) ($value[0] === '-');
+
+        if ($digits <= $this->scale) {
+            $value = DecimalHelper::padUnscaledValue($value, $this->scale);
+        }
 
         /** @phpstan-ignore return.type */
-        return substr($value, 0, -$this->scale) . '.' . substr($value, -$this->scale);
+        return substr_replace($value, '.', -$this->scale, 0);
     }
 
     /**
