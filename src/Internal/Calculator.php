@@ -11,6 +11,7 @@ use function intdiv;
 use function ltrim;
 use function ord;
 use function str_repeat;
+use function strcmp;
 use function strlen;
 use function strpos;
 use function strrev;
@@ -74,28 +75,24 @@ abstract readonly class Calculator
      */
     final public function cmp(string $a, string $b): int
     {
-        [$aNeg, $bNeg, $aDig, $bDig] = $this->init($a, $b);
-
-        if ($aNeg && ! $bNeg) {
-            return -1;
+        if ($a === $b) {
+            return 0;
         }
 
-        if ($bNeg && ! $aNeg) {
-            return 1;
+        $negative = $a[0] === '-';
+
+        if ($negative !== ($b[0] === '-')) {
+            return $negative ? -1 : 1;
         }
 
-        $aLen = strlen($aDig);
-        $bLen = strlen($bDig);
+        // Equal signs contribute the same prefix. Compare digit counts, then digits.
+        $result = strlen($a) <=> strlen($b);
 
-        if ($aLen < $bLen) {
-            $result = -1;
-        } elseif ($aLen > $bLen) {
-            $result = 1;
-        } else {
-            $result = $aDig <=> $bDig;
+        if ($result === 0) {
+            $result = strcmp($a, $b) <=> 0;
         }
 
-        return $aNeg ? -$result : $result;
+        return $negative ? -$result : $result;
     }
 
     /**
