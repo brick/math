@@ -357,6 +357,10 @@ final readonly class BigDecimal extends BigNumber
             return $that->negated();
         }
 
+        if ($this->scale === $that->scale) {
+            return new BigDecimal(CalculatorRegistry::get()->sub($this->value, $that->value), $this->scale);
+        }
+
         [$a, $b] = $this->scaleValues($this, $that);
 
         $value = CalculatorRegistry::get()->sub($a, $b);
@@ -932,6 +936,10 @@ final readonly class BigDecimal extends BigNumber
         }
 
         if ($that instanceof BigDecimal) {
+            if ($this->scale === $that->scale) {
+                return CalculatorRegistry::get()->cmp($this->value, $that->value);
+            }
+
             [$a, $b] = $this->scaleValues($this, $that);
 
             return CalculatorRegistry::get()->cmp($a, $b);

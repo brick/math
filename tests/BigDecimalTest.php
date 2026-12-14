@@ -673,6 +673,9 @@ class BigDecimalTest extends AbstractTestCase
     public static function providerMinus(): array
     {
         return [
+            ['-19.9900', '-19.9900', '0.0000'],
+            ['100000000000000000000.00', '0.01', '99999999999999999999.99'],
+
             ['123', '999', '-876'],
             ['123', '999.0', '-876.0'],
             ['123', '999.00', '-876.00'],
@@ -3833,6 +3836,9 @@ class BigDecimalTest extends AbstractTestCase
     public static function providerCompareTo(): array
     {
         return [
+            ['-19.9900', '-19.9800', -1],
+            ['100000000000000000000.01', '100000000000000000000.00', 1],
+
             ['123', '123',  0],
             ['123', '456', -1],
             ['456', '123',  1],
