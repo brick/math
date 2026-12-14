@@ -727,12 +727,12 @@ class BigDecimalTest extends AbstractTestCase
     }
 
     /**
-     * @param string $a        The base number.
-     * @param string $b        The number to multiply.
-     * @param string $expected The expected result.
+     * @param string     $a        The base number.
+     * @param int|string $b        The number to multiply.
+     * @param string     $expected The expected result.
      */
     #[DataProvider('providerMultipliedBy')]
-    public function testMultipliedBy(string $a, string $b, string $expected): void
+    public function testMultipliedBy(string $a, int|string $b, string $expected): void
     {
         self::assertBigDecimalEquals($expected, BigDecimal::of($a)->multipliedBy($b));
     }
@@ -740,6 +740,14 @@ class BigDecimalTest extends AbstractTestCase
     public static function providerMultipliedBy(): array
     {
         return [
+            ['19.990', 3, '59.970'],
+            ['-19.990', -3, '59.970'],
+            ['-19.990', 0, '0.000'],
+            ['-19.990', 1, '-19.990'],
+            ['0.000', -2, '0.000'],
+            ['1.00', PHP_INT_MIN, PHP_INT_MIN . '.00'],
+            ['99999999999999999999.99', 2, '199999999999999999999.98'],
+
             ['123', '999', '122877'],
             ['123', '999.0', '122877.0'],
             ['123', '999.00', '122877.00'],

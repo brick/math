@@ -378,6 +378,18 @@ final readonly class BigDecimal extends BigNumber
      */
     public function multipliedBy(BigNumber|int|string $that): BigDecimal
     {
+        if (is_int($that)) {
+            if ($that === 1 || $this->isZero()) {
+                return $this;
+            }
+
+            if ($that === 0) {
+                return new BigDecimal('0', $this->scale);
+            }
+
+            return new BigDecimal(CalculatorRegistry::get()->mul($this->value, (string) $that), $this->scale);
+        }
+
         $that = BigDecimal::of($that);
 
         if ($that->isOneScaleZero()) {
