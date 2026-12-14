@@ -81,6 +81,25 @@ final class DecimalHelper
      */
     public static function scale(string $value, int $currentScale, int $targetScale, RoundingMode $roundingMode): ?string
     {
+        if ($roundingMode === RoundingMode::HalfUp && $currentScale > $targetScale) {
+            // HalfUp only needs the first discarded digit. Leading fractional zeros are implicit.
+            $negative = $value[0] === '-';
+            $firstDigit = (int) $negative;
+            $cut = strlen($value) - ($currentScale - $targetScale);
+
+            if ($cut < $firstDigit) {
+                return '0';
+            }
+
+            $truncated = $cut === $firstDigit ? '0' : substr($value, 0, $cut);
+
+            if ($value[$cut] < '5') {
+                return $truncated;
+            }
+
+            return CalculatorRegistry::get()->add($truncated, $negative ? '-1' : '1');
+        }
+
         $scaled = self::tryScaleExactly($value, $currentScale, $targetScale);
 
         if ($scaled !== null) {

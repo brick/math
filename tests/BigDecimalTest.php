@@ -3480,6 +3480,15 @@ class BigDecimalTest extends AbstractTestCase
     public static function providerToScale(): array
     {
         return [
+            ['0.0009', 2, RoundingMode::HalfUp, '0.00'],
+            ['-0.00499', 2, RoundingMode::HalfUp, '0.00'],
+            ['-0.005', 2, RoundingMode::HalfUp, '-0.01'],
+            ['0.5', 0, RoundingMode::HalfUp, '1'],
+            ['-0.5', 0, RoundingMode::HalfUp, '-1'],
+            ['-12.3400', 2, RoundingMode::HalfUp, '-12.34'],
+            ['-12.349', 2, RoundingMode::HalfUp, '-12.35'],
+            ['99999999999999999999.995', 2, RoundingMode::HalfUp, '100000000000000000000.00'],
+
             ['0', 0, RoundingMode::Unnecessary, '0'],
             ['0', 1, RoundingMode::Unnecessary, '0.0'],
             ['0.0', 0, RoundingMode::Unnecessary, '0'],
