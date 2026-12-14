@@ -646,6 +646,9 @@ class BigIntegerTest extends AbstractTestCase
     public static function providerSum(): array
     {
         return [
+            [['12.0', '8/2', -16], '0'],
+            [['99999999999999999999', 2, '-1'], '100000000000000000000'],
+
             [[-1], '-1'],
             [[0, 1, -1], '0'],
             [[0, '10', '5989.0'], '5999'],
