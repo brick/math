@@ -3764,6 +3764,13 @@ class BigDecimalTest extends AbstractTestCase
         ];
     }
 
+    public function testCompareToIntegerZero(): void
+    {
+        self::assertSame(-1, BigDecimal::of('-0.00001')->compareTo(0));
+        self::assertSame(0, BigDecimal::of('0.000')->compareTo(0));
+        self::assertSame(1, BigDecimal::of('0.00001')->compareTo(0));
+    }
+
     /**
      * @param string     $a The base number as a string.
      * @param int|string $b The number to compare to.
