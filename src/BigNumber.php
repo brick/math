@@ -329,10 +329,19 @@ abstract readonly class BigNumber implements JsonSerializable, Stringable
      */
     final public static function sum(BigNumber|int|string $a, BigNumber|int|string ...$n): static
     {
-        $sum = static::of($a);
+        if (static::class === BigDecimal::class) {
+            $sum = BigDecimal::of($a);
 
-        foreach ($n as $value) {
-            $sum = self::add($sum, static::of($value));
+            // BigDecimal::plus() already converts its operand to a decimal.
+            foreach ($n as $value) {
+                $sum = $sum->plus($value);
+            }
+        } else {
+            $sum = static::of($a);
+
+            foreach ($n as $value) {
+                $sum = self::add($sum, static::of($value));
+            }
         }
 
         assert($sum instanceof static);
