@@ -20,6 +20,7 @@ use function assert;
 use function filter_var;
 use function in_array;
 use function is_int;
+use function is_string;
 use function ltrim;
 use function max;
 use function preg_match;
@@ -41,6 +42,8 @@ use const PREG_UNMATCHED_AS_NULL;
  */
 abstract readonly class BigNumber implements JsonSerializable, Stringable
 {
+    private const PARSE_REGEXP_PLAIN_DECIMAL = '/^([+-])?([0-9]++)\.([0-9]++)\z/';
+
     /**
      * The regular expression used to parse integer or decimal numbers.
      *
@@ -101,8 +104,21 @@ abstract readonly class BigNumber implements JsonSerializable, Stringable
             $value = static::class === BigDecimal::class
                 ? new BigDecimal((string) $value)
                 : new BigInteger((string) $value);
-        } elseif (! $value instanceof BigNumber) {
-            $value = self::_parse($value, null, null);
+        } elseif (is_string($value)) {
+            // Avoid the general parser's named captures and exponent handling for plain decimals.
+            $result = str_contains($value, '.')
+                ? preg_match(self::PARSE_REGEXP_PLAIN_DECIMAL, $value, $parts, PREG_UNMATCHED_AS_NULL)
+                : 0;
+
+            if ($result === false) {
+                throw PlatformException::pcreFailure();
+            }
+
+            if ($result === 1) {
+                $value = new BigDecimal(self::cleanUp($parts[1], $parts[2] . $parts[3]), strlen($parts[3]));
+            } else {
+                $value = self::_parse($value, null, null);
+            }
         }
 
         if ($value instanceof static) {
