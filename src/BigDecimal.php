@@ -22,6 +22,7 @@ use function in_array;
 use function ini_set;
 use function intdiv;
 use function is_infinite;
+use function is_int;
 use function is_nan;
 use function json_encode;
 use function max;
