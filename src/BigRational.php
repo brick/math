@@ -518,8 +518,7 @@ final readonly class BigRational extends BigNumber
         $numerator = $this->numerator->abs();
         $denominator = $this->denominator;
 
-        $integral = $numerator->quotient($denominator);
-        $remainder = $numerator->remainder($denominator);
+        [$integral, $remainder] = $numerator->quotientAndRemainder($denominator);
 
         $integralString = $integral->toString();
 
@@ -545,8 +544,8 @@ final readonly class BigRational extends BigNumber
             $remainderPositions[$remainderString] = $index;
             $remainder = $remainder->multipliedBy(10);
 
-            $digits .= $remainder->quotient($denominator)->toString();
-            $remainder = $remainder->remainder($denominator);
+            [$digit, $remainder] = $remainder->quotientAndRemainder($denominator);
+            $digits .= $digit->toString();
             $index++;
         }
 
