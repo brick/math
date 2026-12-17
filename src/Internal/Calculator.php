@@ -255,7 +255,10 @@ abstract readonly class Calculator
             return '0';
         }
 
-        return $this->divQ($this->abs($this->mul($a, $b)), $this->gcd($a, $b));
+        // Divide first to avoid computing a potentially much larger intermediate product.
+        $quotient = $this->divQ($a, $this->gcd($a, $b));
+
+        return $this->abs($this->mul($quotient, $b));
     }
 
     /**
