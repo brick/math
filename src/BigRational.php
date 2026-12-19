@@ -375,6 +375,12 @@ final readonly class BigRational extends BigNumber
     {
         $that = BigRational::of($that);
 
+        $signComparison = $this->getSign() <=> $that->getSign();
+
+        if ($signComparison !== 0) {
+            return $signComparison;
+        }
+
         if ($this->denominator->isEqualTo($that->denominator)) {
             return $this->numerator->compareTo($that->numerator);
         }
