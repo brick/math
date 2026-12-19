@@ -728,6 +728,10 @@ class BigRationalTest extends AbstractTestCase
     public static function providerCompareTo(): array
     {
         return [
+            ['-7/3', '5/9', -1],
+            ['7/3', '-5/9', 1],
+            ['0/3', '0/7', 0],
+            ['0/3', '-1/7', 1],
             ['-1', '1/2', -1],
             ['1', '1/2', 1],
             ['1', '-1/2', 1],
