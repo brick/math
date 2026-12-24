@@ -18,6 +18,8 @@ use function min;
 use function strlen;
 use function substr;
 
+use const PHP_FLOAT_MIN;
+
 /**
  * An arbitrarily large rational number.
  *
@@ -469,7 +471,19 @@ final readonly class BigRational extends BigNumber
             ->dividedBy($this->denominator, $scale, RoundingMode::HalfEven)
             ->toFloat();
 
-        // Preserve the sign when the decimal approximation underflows to zero.
+        // A decimal approximation can round to the wrong side of a midpoint in the subnormal range.
+        // Round the exact fraction to an integer number of minimum subnormal units (2^-1074) instead.
+        // The rounded count is exactly representable as a float here, and the final multiplication is exact.
+        // A magnitude below -324 is already strictly below half a minimum subnormal unit.
+        if ($magnitude >= -324 && $result >= -PHP_FLOAT_MIN && $result <= PHP_FLOAT_MIN) {
+            $units = $this->numerator
+                ->multipliedBy(BigInteger::of(2)->power(1074))
+                ->dividedBy($this->denominator, RoundingMode::HalfEven);
+
+            $result = $units->toFloat() * (PHP_FLOAT_MIN / (2.0 ** 52));
+        }
+
+        // Preserve the sign when the result underflows to zero.
         if ($result === 0.0 && $this->numerator->isNegative()) {
             return -0.0;
         }

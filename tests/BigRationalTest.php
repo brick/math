@@ -18,8 +18,10 @@ use Generator;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function bin2hex;
 use function is_infinite;
 use function is_nan;
+use function pack;
 use function serialize;
 use function sprintf;
 use function unserialize;
@@ -1185,6 +1187,46 @@ class BigRationalTest extends AbstractTestCase
             [BigRational::ofFraction(BigInteger::of('-1e2000')->minus(1), BigInteger::of('1e1000')->plus(2)), -INF],
             [BigRational::ofFraction(BigInteger::of('1e309'), 7), 1.4285714285714286e308],
             [BigRational::ofFraction(BigInteger::of('-1e309'), 7), -1.4285714285714286e308],
+        ];
+    }
+
+    /**
+     * @param string $numerator   The numerator.
+     * @param string $denominator The denominator.
+     * @param string $expected    The expected IEEE-754 binary64 value in hexadecimal.
+     */
+    #[DataProvider('providerToFloatSubnormalRounding')]
+    public function testToFloatSubnormalRounding(string $numerator, string $denominator, string $expected): void
+    {
+        $actual = BigRational::ofFraction($numerator, $denominator)->toFloat();
+
+        self::assertSame($expected, bin2hex(pack('E', $actual)));
+    }
+
+    public static function providerToFloatSubnormalRounding(): array
+    {
+        $denominator = BigInteger::of(2)->power(1075)->toString();
+        $nearDenominator = BigInteger::of($denominator)->multipliedBy('1e30')->toString();
+
+        return [
+            // Exactly halfway between zero and the smallest subnormal: ties to even.
+            ['1', $denominator, '0000000000000000'],
+            ['-1', $denominator, '8000000000000000'],
+            ['3', $denominator, '0000000000000002'],
+            ['-3', $denominator, '8000000000000002'],
+            ['5', $denominator, '0000000000000002'],
+            ['7', $denominator, '0000000000000004'],
+
+            // Values just below and above the midpoint, beyond the decimal approximation's precision.
+            ['999999999999999999999999999999', $nearDenominator, '0000000000000000'],
+            ['1000000000000000000000000000001', $nearDenominator, '0000000000000001'],
+            ['-999999999999999999999999999999', $nearDenominator, '8000000000000000'],
+            ['-1000000000000000000000000000001', $nearDenominator, '8000000000000001'],
+
+            // At the transition between subnormal and normal numbers.
+            ['9007199254740989', $denominator, '000ffffffffffffe'],
+            ['9007199254740991', $denominator, '0010000000000000'],
+            ['-9007199254740991', $denominator, '8010000000000000'],
         ];
     }
 
